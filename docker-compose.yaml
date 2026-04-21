@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: msorder-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: msorder
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5433:5432"
+    volumes:
+      - msorder-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  msorder-postgres-data:
