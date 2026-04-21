@@ -31,7 +31,7 @@ public class OrderController {
     @PostMapping
     public String createOrder(@RequestBody Order order) {
          Order orderCreated = orderService.createOrder(order);
-         rabbitTemplate.convertAndSend("",routingKey, orderCreated);
+         rabbitTemplate.convertAndSend("",routingKey, orderCreated.toString());
          return "Order saved and sent to processing" + orderCreated.getDescription();
     }
 
