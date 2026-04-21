@@ -1,0 +1,2 @@
+# Local env-specific configuration
+src/main/resources/application.properties
