@@ -2,6 +2,8 @@ package com.microservices.order.controller;
 
 import java.util.List;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,15 +18,21 @@ import com.microservices.order.service.OrderService;
 public class OrderController {
     
     private final OrderService orderService;
+    private final RabbitTemplate rabbitTemplate;
+    
+    @Value("${broker.queue.processing.name}")
+    private String routingKey;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, RabbitTemplate rabbitTemplate) {
         this.orderService = orderService;
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     @PostMapping
     public String createOrder(@RequestBody Order order) {
-         orderService.createOrder(order);
-         return "Order created successfully";
+         Order orderCreated = orderService.createOrder(order);
+         rabbitTemplate.convertAndSend("",routingKey, orderCreated);
+         return "Order saved and sent to processing" + orderCreated.getDescription();
     }
 
     @GetMapping
